@@ -1,0 +1,10 @@
+data/
+models/
+paper2/
+*.zip
+*.pt
+*.pth
+*.log
+analyze_log.txt
+__pycache__/
+.venv/

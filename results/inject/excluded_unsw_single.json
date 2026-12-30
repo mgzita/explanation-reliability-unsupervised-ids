@@ -1,0 +1,16 @@
+{
+ "dataset": "unsw",
+ "cond": "single",
+ "excluded": [
+  {
+   "feature": "bwd_packets_s",
+   "pct_clipped": 0.9819905145770726,
+   "reason": "saturated"
+  },
+  {
+   "feature": "destination_port",
+   "pct_clipped": 0.5082178513950408,
+   "reason": "saturated"
+  }
+ ]
+}

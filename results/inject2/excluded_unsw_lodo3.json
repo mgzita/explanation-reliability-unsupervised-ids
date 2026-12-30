@@ -1,0 +1,11 @@
+{
+ "dataset": "unsw",
+ "cond": "lodo3",
+ "excluded": [
+  {
+   "feature": "bwd_packets_s",
+   "pct_clipped": 0.9814777890134305,
+   "reason": "saturated"
+  }
+ ]
+}

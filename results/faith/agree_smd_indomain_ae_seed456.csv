@@ -1,0 +1,5 @@
+dataset,cond,family,seed,method,reference,spearman,jaccard_top3,jaccard_top5,auroc_full
+smd,indomain,ae,456,shap,perm,0.765322010781608,0.2,0.25,0.7053065280653155
+smd,indomain,ae,456,shap,label,0.3149645062187695,0.0,0.0,0.7053065280653155
+smd,indomain,ae,456,ig,perm,0.7701829335085989,0.0,0.1111111111111111,0.7053065280653155
+smd,indomain,ae,456,ig,label,0.26511170944369333,0.0,0.0,0.7053065280653155

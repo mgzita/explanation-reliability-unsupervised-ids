@@ -1,0 +1,36 @@
+{
+ "dataset": "iec104",
+ "cond": "single",
+ "excluded": [
+  {
+   "feature": "bwd_avg_bytes_bulk",
+   "pct_clipped": 0.0,
+   "reason": "constant"
+  },
+  {
+   "feature": "bwd_iat_std",
+   "pct_clipped": 0.9244288224956063,
+   "reason": "saturated"
+  },
+  {
+   "feature": "fwd_avg_bytes_bulk",
+   "pct_clipped": 0.0,
+   "reason": "constant"
+  },
+  {
+   "feature": "fwd_avg_packets_bulk",
+   "pct_clipped": 0.0,
+   "reason": "constant"
+  },
+  {
+   "feature": "fwd_iat_min",
+   "pct_clipped": 0.8279144698301113,
+   "reason": "saturated"
+  },
+  {
+   "feature": "init_win_bytes_forward",
+   "pct_clipped": 0.0,
+   "reason": "constant"
+  }
+ ]
+}

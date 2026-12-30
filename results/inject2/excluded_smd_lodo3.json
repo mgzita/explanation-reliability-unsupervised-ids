@@ -1,0 +1,31 @@
+{
+ "dataset": "smd",
+ "cond": "lodo3",
+ "excluded": [
+  {
+   "feature": "smd_feat_07",
+   "pct_clipped": 0.0,
+   "reason": "constant"
+  },
+  {
+   "feature": "smd_feat_26",
+   "pct_clipped": 0.0,
+   "reason": "constant"
+  },
+  {
+   "feature": "smd_feat_28",
+   "pct_clipped": 0.0,
+   "reason": "constant"
+  },
+  {
+   "feature": "smd_feat_36",
+   "pct_clipped": 0.0,
+   "reason": "constant"
+  },
+  {
+   "feature": "smd_feat_37",
+   "pct_clipped": 0.0,
+   "reason": "constant"
+  }
+ ]
+}
