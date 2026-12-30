@@ -26,27 +26,31 @@ The study audits KernelSHAP and Integrated Gradients (IG) on three unsupervised 
 
 ## Data
 
-The raw datasets are not included. Download them from their original sources and place them in a `data/` folder next to `code/`. The `prepare_*.py` scripts read the raw files and describe the expected paths in their headers.
+The raw datasets are not included. Download them from their original sources. The paths used in `code/run_all.ps1` are examples and must be changed to your own locations.
 
 - UNSW-NB15: Moustafa and Slay, 2015 (UNSW Canberra Cyber)
-- SMD (Server Machine Dataset): Su et al., 2019, KDD (the OmniAnomaly repository)
-- IEC 60870-5-104 Intrusion Detection Dataset: Radoglou-Grammatikis et al., IEEE Transactions on Industrial Informatics, 2022. DOI 10.21227/fj7s-f281
+- SMD (Server Machine Dataset): Su et al., 2019, KDD. Use the `ServerMachineDataset` folder of the OmniAnomaly repository; Group 2 is the target
+- IEC 60870-5-104 Intrusion Detection Dataset: Radoglou-Grammatikis et al., IEEE Transactions on Industrial Informatics, 2022. DOI 10.21227/fj7s-f281. The study uses the CICFlowMeter train and test CSV files from the `Balanced_IEC104_Train_Test_CSV_Files` package
 
 ## Running
 
-The scripts run in this order. `code/run_all.ps1` runs the pipeline on Windows PowerShell.
+`code/run_all.ps1` runs the main pipeline on Windows PowerShell. Every step is resumable: finished models and files are skipped. It runs, in order:
 
-1. `prepare_iec104.py`, `prepare_smd.py`: prepare the evaluation targets
-2. `train_models.py`: train the detectors
-3. `verify_loading.py`, `verify_loading_new.py`: check that every checkpoint loads and reproduces its AUROC before any explanation is computed
-4. `explain_attr.py`: step 1, KernelSHAP and IG attributions for every model
-5. `explain_inject2.py`: step 2, injection test with a clean-row placebo (`explain_inject.py` is the earlier version without it)
-6. `explain_faith.py`: step 3, permutation faithfulness and agreement with reference rankings
-7. `retrain_faith.py`: retraining faithfulness (comprehensiveness and sufficiency)
-8. `analyze.py`, `analyze_retrain.py`, `summarize_inject2.py`: step 4, summary tables written to `results/tables/`
-9. `make_assets.py`, `make_scatter.py`: tables, figures and in-text numbers of the manuscript
+1. `verify_loading.py`: checks that the checkpoints load and reproduce their recorded AUROCs before any explanation is computed
+2. `prepare_smd.py`, `prepare_iec104.py`: data preparation (global deduplication, source-only scalers, clipping at plus or minus 10)
+3. `train_models.py`: trains the models that do not exist yet; existing checkpoints are reused and never overwritten
+4. For each dataset: `explain_attr.py` (KernelSHAP and IG attributions), `explain_inject.py` (injection test), `explain_faith.py` (permutation faithfulness and agreement with reference rankings)
+5. `analyze.py`: summary tables
 
-Some scripts contain absolute Windows paths, for example `C:\MLProject\explainability`. Change these to your own location before running.
+The following steps were run separately after the main pipeline:
+
+- `explain_inject2.py`: injection test with a clean-row placebo and a change-based rank. This is the version reported in the manuscript
+- `retrain_faith.py`: retraining faithfulness (comprehensiveness and sufficiency). The `ranking` column of `retrain/retrain_faith.csv` holds `shap`, `ig` and `random`, `random2` to `random5`; the number of random draws used as the baseline differs between cells, as shown in the Draws column of the manuscript's retraining table
+- `analyze_retrain.py`, `summarize_inject2.py`: summary tables for the two steps above
+- `make_assets.py`, `make_scatter.py`: tables, figures and in-text numbers of the manuscript
+- `verify_loading_new.py`: the same loading check for the models trained in this project
+
+The scripts contain absolute Windows paths, for example `C:\MLProject\explainability`. Change these to your own location before running.
 
 ## Tables and their sources
 
