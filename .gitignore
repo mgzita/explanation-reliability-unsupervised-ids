@@ -8,3 +8,6 @@ paper2/
 analyze_log.txt
 __pycache__/
 .venv/
+*.bak
+*_flow_*
+results/tables_with_flow/
