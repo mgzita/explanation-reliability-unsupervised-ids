@@ -56,7 +56,7 @@ def read(name, required=True):
 
 def f(x, nd=2):
     if x is None or (isinstance(x, float) and np.isnan(x)):
-        return "--"
+        return "n/a"
     s = f"{abs(x):.{nd}f}"
     return "$-$" + s if (x < 0 and float(s) != 0) else s
 
@@ -167,13 +167,13 @@ for ax, ds in zip(axs, DS_ORDER):
             ax.scatter(pos + rng.uniform(-0.05, 0.05, len(x)), x, s=9, color=COL[cd], alpha=0.55, marker=MK[cd], linewidths=0)
             ax.hlines(x.mean(), pos - 0.11, pos + 0.11, color=COL[cd], lw=1.8)
     ax.axhline(0.5, color="0.35", lw=0.7, ls="--")
-    ax.set_xticks(range(3)); ax.set_xticklabels([FAM[x] for x in FAM_ORDER]); ax.set_title(DS[ds]); ax.set_ylim(0, 1.02)
+    ax.set_xticks(range(3)); ax.set_xticklabels([FAM[x] for x in FAM_ORDER]); ax.set_title(DS[ds]); ax.set_ylim(-0.02, 1.02)
     ax.grid(axis="y")
 axs[0].set_ylabel("Detection AUROC")
-for cd in CD_ORDER:
-    axs[2].scatter([], [], color=COL[cd], marker=MK[cd], s=14, label=CD[cd] + (" (cross-domain)" if cd != "indomain" else ""))
-axs[2].legend(loc="lower right", frameon=False)
-fig.tight_layout(); save(fig, "fig_auroc")
+h_ = [axs[2].scatter([], [], color=COL[cd], marker=MK[cd], s=14, label=CD[cd] + (" (cross-domain)" if cd != "indomain" else "")) for cd in CD_ORDER]
+fig.tight_layout()
+fig.legend(handles=h_, loc="upper center", bbox_to_anchor=(0.5, 0.0), ncol=3, frameon=False)
+save(fig, "fig_auroc")
 
 # ================================================================== consistency and stability (Table)
 if RQ1 is not None and RQ2 is not None:
@@ -184,10 +184,10 @@ if RQ1 is not None and RQ2 is not None:
              f(r1.jaccard_top5, 2), f(r1.jaccard_top3, 2)]
         for m in ("shap", "ig"):
             q = RQ2[(RQ2.dataset == ds) & (RQ2.cond == cd) & (RQ2.method == m)]
-            r.append(f(q.pair_spearman.iloc[0], 2) if len(q) else "--")
+            r.append(f(q.pair_spearman.iloc[0], 2) if len(q) else "n/a")
         for m in ("shap", "ig"):
             q = RQ2[(RQ2.dataset == ds) & (RQ2.cond == cd) & (RQ2.method == m)]
-            r.append(f(q.pair_jaccard_top5.iloc[0], 2) if len(q) else "--")
+            r.append(f(q.pair_jaccard_top5.iloc[0], 2) if len(q) else "n/a")
         rows.append(r)
         macro(f"cons{DSN[ds]}{CAP(CD[cd].replace('-', ''))}", f(r1.spearman, 2))
         macro(f"consJFive{DSN[ds]}{CAP(CD[cd].replace('-', ''))}", f(r1.jaccard_top5, 2))
@@ -219,11 +219,13 @@ if RQ1 is not None and RQ2 is not None:
                                 ms=4, mfc=("white" if m == "ig" else COL[cd]), lw=0)
     for ax in axs:
         ax.set_xticks(xs); ax.set_xticklabels([DS[d].split(" ")[0] for d in DS_ORDER]); ax.grid(axis="y"); ax.set_ylim(0, 1.02)
-    for cd in CD_ORDER:
-        axs[0].plot([], [], MK[cd], color=COL[cd], ms=4, label=CD[cd])
-    axs[0].legend(frameon=False, loc="lower left"); axs[2].plot([], [], "o", color="k", ms=4, label="SHAP (filled)")
-    axs[2].plot([], [], "o", mfc="white", color="k", ms=4, label="IG (open)"); axs[2].legend(frameon=False, loc="lower left")
-    fig.tight_layout(); save(fig, "fig_consistency")
+    from matplotlib.lines import Line2D
+    h_ = [Line2D([], [], marker=MK[cd], color=COL[cd], ls="", ms=4, label=CD[cd]) for cd in CD_ORDER]
+    h_ += [Line2D([], [], marker="o", color="0.35", ls="", ms=4, label="SHAP (filled)"),
+           Line2D([], [], marker="o", mfc="white", color="0.35", ls="", ms=4, label="IG (open)")]
+    fig.tight_layout()
+    fig.legend(handles=h_, loc="upper center", bbox_to_anchor=(0.5, 0.0), ncol=5, frameon=False)
+    save(fig, "fig_consistency")
 else:
     WARN.append("rq1_summary or rq2_summary missing: consistency table and figure not built")
     write("tab_consistency.tex", "\\emph{Consistency table not available.}\n")
@@ -244,7 +246,7 @@ for ds, cd in cells(P):
         continue
     r = [DS[ds], CD[cd], str(int(s.n_models)), f(s.shift_top), f(s.shift_random), f(s.shift_least),
          ci(s.gap_shift, s.gap_shift_lo, s.gap_shift_hi),
-         ci(i.gap_shift, i.gap_shift_lo, i.gap_shift_hi) if i is not None else "--"]
+         ci(i.gap_shift, i.gap_shift_lo, i.gap_shift_hi) if i is not None else "n/a"]
     rows.append(r)
 write("tab_perm.tex", tabular("llrcccll", ["Dataset", "Condition", "$n$", "Top-5", "Random-5", "Least-5",
                                            "SHAP gap [95\\% CI]", "IG gap [95\\% CI]"], rows))
@@ -254,7 +256,7 @@ for ds, cd in cells(P):
     for m in ("shap", "ig"):
         for k in (1, 3, 5, 10):
             q = prow(ds, cd, m, k)
-            r.append(f(q.gap_shift) if q is not None else "--")
+            r.append(f(q.gap_shift) if q is not None else "n/a")
     rows.append(r)
 write("tab_perm_k.tex", tabular("llcccccccc", ["Dataset", "Condition", "S1", "S3", "S5", "S10", "I1", "I3", "I5", "I10"], rows))
 for ds, cd in cells(P):
@@ -317,7 +319,7 @@ if ST is not None:
             r = [DS[ds]]
             for b in bins:
                 q = S[(S.dataset == ds) & (S.auroc_bin == b)]
-                r.append(f"{f(q['mean'].iloc[0])} ({int(q.n.iloc[0])})" if len(q) else "--")
+                r.append(f"{f(q['mean'].iloc[0])} ({int(q.n.iloc[0])})" if len(q) else "n/a")
                 if len(q):
                     macro(f"strata{DSN[ds]}{['Inv', 'Mid', 'Hi'][bins.index(b)]}", f(q["mean"].iloc[0]))
             rows.append(r)
@@ -340,7 +342,7 @@ for ds in DS_ORDER:
             sh, ig_ = q[q.ranking == "shap"], q[q.ranking == "ig"]
             full = q.full.iloc[0]; rnd = q.random.iloc[0]; nr = int(q.n_random.iloc[0])
             cellf = lambda z: (f"{f(z['diff'].iloc[0], 3)} ({f(z.diff_sd.iloc[0], 3)}), {int(z.seeds_as_expected.iloc[0])}/{int(z.n_seeds.iloc[0])}"
-                               if len(z) else "--")
+                               if len(z) else "n/a")
             rows.append([DS[ds], FAM[fam], "Remove top-5" if mode == "compr" else "Keep top-5 only", f(full, 3), f(rnd, 3),
                          str(nr), cellf(sh), cellf(ig_)])
             for m, z in (("shap", sh), ("ig", ig_)):
@@ -391,8 +393,8 @@ for ds, cd in cells(IS):
     s = s.iloc[0]; i = i.iloc[0] if len(i) else None
     d_ = int(round(3 / s.chance)); macro(f"dim{DSN[ds]}{CAP(CD[cd].replace('-', ''))}", str(d_))
     rows.append([DS[ds], CD[cd], str(d_), f(s.chance), f(s.top3), f(s.placebo), ci(s.excess, s.excess_lo, s.excess_hi),
-                 f(i.top3) if i is not None else "--", f(i.placebo) if i is not None else "--",
-                 ci(i.excess, i.excess_lo, i.excess_hi) if i is not None else "--"])
+                 f(i.top3) if i is not None else "n/a", f(i.placebo) if i is not None else "n/a",
+                 ci(i.excess, i.excess_lo, i.excess_hi) if i is not None else "n/a"])
     for m, z in (("shap", s), ("ig", i)):
         if z is None:
             continue
@@ -411,7 +413,7 @@ if IF is not None:
             i = IF[(IF.dataset == ds) & (IF.cond == cd) & (IF.family == fam) & (IF.method == "ig")]
             if len(s):
                 rows.append([DS[ds], CD[cd], FAM[fam], f(s.auroc.iloc[0], 2), str(int(s.n_models.iloc[0])), f(s.excess.iloc[0]),
-                             str(int(i.n_models.iloc[0])) if len(i) else "--", f(i.excess.iloc[0]) if len(i) else "--"])
+                             str(int(i.n_models.iloc[0])) if len(i) else "n/a", f(i.excess.iloc[0]) if len(i) else "n/a"])
     write("tab_inject_family.tex", tabular("lllcrcrc", ["Dataset", "Condition", "Detector", "AUROC", "$n$ SHAP", "SHAP excess",
                                                        "$n$ IG", "IG excess"], rows))
 if IR is not None:
@@ -465,11 +467,11 @@ for ds, cd in cells(AG):
         q = AG[(AG.dataset == ds) & (AG.cond == cd) & (AG.reference == ref) & (AG.method == m)]
         return q.iloc[0] if len(q) else None
     ps, pi, ls_, li = g_("perm", "shap"), g_("perm", "ig"), g_("label", "shap"), g_("label", "ig")
-    rows.append([DS[ds], CD[cd], str(int(ls_.n_models)) if ls_ is not None else "--",
-                 f(ps.spearman) if ps is not None else "--", f(pi.spearman) if pi is not None else "--",
-                 ci(ls_.spearman, ls_.spearman_lo, ls_.spearman_hi) if ls_ is not None else "--",
-                 ci(li.spearman, li.spearman_lo, li.spearman_hi) if li is not None else "--",
-                 f(ls_.jaccard_top3) if ls_ is not None else "--"])
+    rows.append([DS[ds], CD[cd], str(int(ls_.n_models)) if ls_ is not None else "n/a",
+                 f(ps.spearman) if ps is not None else "n/a", f(pi.spearman) if pi is not None else "n/a",
+                 ci(ls_.spearman, ls_.spearman_lo, ls_.spearman_hi) if ls_ is not None else "n/a",
+                 ci(li.spearman, li.spearman_lo, li.spearman_hi) if li is not None else "n/a",
+                 f(ls_.jaccard_top3) if ls_ is not None else "n/a"])
     for ref, nm in (("perm", "Perm"), ("label", "Lab")):
         for m in ("shap", "ig"):
             z = g_(ref, m)
@@ -492,9 +494,12 @@ for ax, ref, ttl in zip(axs, ("perm", "label"), ("(a) vs permutation importance"
 labs = [f"{DS[d].split(' ')[0]} {CD[c]}" for d, c in cells(AG)]
 axs[0].set_yticks(range(len(labs))); axs[0].set_yticklabels(labs, fontsize=7); axs[0].invert_yaxis()
 axs[1].set_yticks(range(len(labs))); axs[1].set_yticklabels([]); axs[1].invert_yaxis()
-axs[0].plot([], [], "o", color="0.3", ms=4.5, label="SHAP (filled)"); axs[0].plot([], [], "o", color="0.3", mfc="white", ms=4.5, label="IG (open)")
-axs[0].legend(frameon=False, loc="lower left", fontsize=7)
-fig.tight_layout(); save(fig, "fig_agree")
+from matplotlib.lines import Line2D
+h_ = [Line2D([], [], marker="o", color="0.35", ls="", ms=4.5, label="SHAP (filled)"),
+      Line2D([], [], marker="o", mfc="white", color="0.35", ls="", ms=4.5, label="IG (open)")]
+fig.tight_layout()
+fig.legend(handles=h_, loc="upper center", bbox_to_anchor=(0.5, 0.0), ncol=2, frameon=False, fontsize=7.5)
+save(fig, "fig_agree")
 
 # ================================================================== numbers and report
 body = ["% generated by make_assets.py; do not edit"]
